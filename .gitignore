@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+*.csv
+*.jsonl
+*.sha256
+*.sha256.txt
+*.tar.gz
+*.pgdump
+*.sql
+*.bak
+baseline/
+triage-*/

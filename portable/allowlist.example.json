@@ -1,0 +1,6 @@
+{
+  "accounts": ["root", "ubuntu", "www-data"],
+  "tcp_listen_ports": [22, 80, 443],
+  "process_names": ["sshd", "nginx"],
+  "remote_addresses": ["192.0.2.100"]
+}

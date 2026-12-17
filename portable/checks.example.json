@@ -1,0 +1,6 @@
+{
+  "checks": [
+    {"name": "web-home", "type": "http", "url": "http://192.0.2.10/", "expect_status": 200, "contains": "Welcome", "timeout": 3},
+    {"name": "ssh", "type": "tcp", "host": "192.0.2.11", "port": 22, "timeout": 3}
+  ]
+}
