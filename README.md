@@ -122,9 +122,6 @@ Do not use local rotation for domain accounts. The domain script refuses several
 
 Optional tools such as Sysinternals, YARA, `tcpdump`, Wireshark, or Zeek can deepen the investigation when event rules permit them. This kit does not bundle third party binaries.
 
-## Reference
-
-The README organization and tool index were inspired by [mamadub03/irsec_toolkit](https://github.com/mamadub03/irsec_toolkit). These scripts are original and are not copies of that repository's code.
 
 ## Extended tools: remote verification, recovery, credentials, and change control
 
