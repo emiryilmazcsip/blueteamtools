@@ -1,5 +1,7 @@
+# Display enabled firewall profiles and each rule’s port and address filters.
 $ErrorActionPreference = 'Continue'
 Get-NetFirewallProfile | Select-Object Name,Enabled,DefaultInboundAction,DefaultOutboundAction | Format-Table -AutoSize
+# Join each rule to its separate port and address filters for a useful review.
 Get-NetFirewallRule -Enabled True | ForEach-Object {
     $rule = $_
     $port = $rule | Get-NetFirewallPortFilter

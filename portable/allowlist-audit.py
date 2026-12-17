@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Compare observed local identities and ports against a per-host event roster.
 """Compare host accounts, ports, and optional processes/peers to a roster."""
 import argparse
 import json
@@ -7,6 +8,7 @@ import re
 import subprocess
 import sys
 
+# Collect local account names, TCP listeners, process names, and established peers.
 def linux_inventory():
     import pwd
     accounts = {entry.pw_name for entry in pwd.getpwall()}
@@ -57,6 +59,7 @@ for name, values in [('unlisted accounts', actual_accounts - allowed_accounts),
                      ('missing TCP listeners', allowed_ports - actual_ports)]:
     print(f'{name}: {", ".join(map(str, sorted(values))) or "none"}')
 flagged = bool(actual_accounts - allowed_accounts or actual_ports - allowed_ports)
+# Process and peer comparisons are optional because transient activity is noisy.
 if 'process_names' in approved:
     unexpected = actual_processes - set(approved['process_names'])
     print(f'unlisted process names: {", ".join(sorted(unexpected)) or "none"}')

@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+# Make a PostgreSQL or MySQL logical dump using local client authentication.
 set -euo pipefail
 umask 077
 if (($#!=6)) || [[ $1 != --engine || $3 != --database || $5 != --dest ]]; then
@@ -8,6 +9,7 @@ engine=$2; database=$4; dest=$6
 [[ $database =~ ^[A-Za-z0-9_-]+$ ]] || { echo 'Invalid database name' >&2; exit 2; }
 mkdir -p "$dest"
 stamp=$(date -u +%Y%m%dT%H%M%SZ)
+# Each engine needs its native dump tool; no password is passed on the command line.
 case $engine in
   postgres)
     command -v pg_dump >/dev/null || { echo 'pg_dump is required' >&2; exit 1; }
@@ -24,6 +26,7 @@ case $engine in
   *) echo 'Engine must be postgres or mysql' >&2; exit 2;;
 esac
 chmod 600 "$file"
+# The checksum helps detect transfer damage; still test a restore on an isolated database.
 sha256sum "$file" > "$file.sha256"
 chmod 600 "$file.sha256"
 printf 'Created %s; copy off host and test restore on an isolated instance.\n' "$file"

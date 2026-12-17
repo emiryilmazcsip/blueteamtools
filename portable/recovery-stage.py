@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Verify a trusted archive hash and stage its regular files away from live services.
 """Verify an archive and extract regular files to a new staging directory."""
 import argparse
 import hashlib
@@ -9,6 +10,7 @@ import sys
 import tarfile
 import zipfile
 
+# Reject archive paths that could escape the new staging directory.
 def safe_name(name):
     value = name.replace('\\', '/')
     path = PurePosixPath(value)
@@ -32,9 +34,11 @@ h = hashlib.sha256()
 with archive.open('rb') as stream:
     for block in iter(lambda: stream.read(1024 * 1024), b''):
         h.update(block)
+# Do not unpack until the archive matches an independently trusted hash.
 if h.hexdigest() != expected:
     parser.error('archive hash does not match trusted value')
 
+# Skip links and special entries; operators must review staged files before restoring.
 if zipfile.is_zipfile(archive):
     with zipfile.ZipFile(archive) as source:
         entries = source.infolist()

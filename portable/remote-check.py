@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# Probe TCP or HTTP services from a remote defender or jump box.
 """Run remote TCP/HTTP checks from a defender or jump box (Python 3.8+)."""
 import argparse
 import json
@@ -7,12 +8,14 @@ import sys
 import urllib.error
 import urllib.request
 
+# Choose a short network timeout so failed services do not stall the whole run.
 def check(item):
     kind = item['type']
     timeout = float(item.get('timeout', 3))
     if kind == 'tcp':
         with socket.create_connection((item['host'], int(item['port'])), timeout):
             return 'TCP connected'
+    # HTTP checks can assert a status and expected response text, not just an open port.
     if kind == 'http':
         req = urllib.request.Request(item['url'], headers={'User-Agent': 'CTF-Blue-Health/1'})
         try:

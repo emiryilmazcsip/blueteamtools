@@ -1,15 +1,19 @@
+# Rotate explicitly named AD users; no passwords change without -Apply.
 param([Parameter(Mandatory=$true)][string[]]$Users, [switch]$Apply, [Parameter(Mandatory=$true)][string]$OutputCsv)
 $ErrorActionPreference = 'Stop'
 Import-Module ActiveDirectory -ErrorAction Stop
+# Reject several common protected identities; review event-specific service accounts too.
 $protected = @('krbtgt','Administrator','Guest','whiteteam')
 foreach ($name in $Users) {
     if ($name -notmatch '^[A-Za-z0-9_.-]+$' -or $protected -contains $name) { throw "Refusing protected or invalid account: $name" }
     Get-ADUser -Identity $name | Out-Null
 }
+# Dry run and account existence checks precede every reset.
 if (-not $Apply) { Write-Host "Dry run: would rotate $($Users -join ', ')"; exit 0 }
 if (Test-Path $OutputCsv) { throw "Refusing to overwrite $OutputCsv" }
 $parent = Split-Path -Parent $OutputCsv
 if ($parent -and -not (Test-Path $parent -PathType Container)) { throw "Output directory missing: $parent" }
+# Use a cryptographic random generator and save each new secret to a restricted CSV.
 $rng = [Security.Cryptography.RandomNumberGenerator]::Create()
 $count = 0
 foreach ($name in $Users) {

@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
+# Save a broad point-in-time host snapshot for comparison and evidence.
 set -euo pipefail
+# Reports can contain sensitive command lines and keys, so restrict permissions.
 umask 077
 out=${1:-"./triage-$(hostname)-$(date -u +%Y%m%dT%H%M%SZ)"}
 mkdir -p "$out"
+# A failing individual command is recorded without stopping the remaining triage.
 capture() { local name=$1; shift; { "$@"; } >"$out/$name.txt" 2>&1 || true; }
 capture identity id
 capture users getent passwd
